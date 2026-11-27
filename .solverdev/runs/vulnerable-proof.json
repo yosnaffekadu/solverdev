@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.2",
+  "tool": "SolVerDev",
+  "toolVersion": "0.2.0",
+  "findingId": "SV-OWNER-001",
+  "outcome": "Reproduced",
+  "variant": "vulnerable",
+  "transactionSuccess": true,
+  "exploitSucceeded": true,
+  "stateChanged": true,
+  "logs": [
+    "Running LiteSVM against vulnerable variant...",
+    "Instruction: update_limit",
+    "Exploit confirmed: Vault state changed!"
+  ]
+}

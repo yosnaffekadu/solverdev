@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.2",
+  "tool": "SolVerDev",
+  "toolVersion": "0.2.0",
+  "analyzedFiles": 1,
+  "analyzedAccountStructs": 1,
+  "findings": [
+    {
+      "id": "SV-OWNER-001-config",
+      "ruleId": "SV-OWNER-001",
+      "title": "Unchecked account has no visible owner constraint",
+      "description": "Field 'config' uses 'UncheckedAccount'. Review for manual owner validation.",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "candidate",
+      "file": "./examples/vulnerable-vault/programs/vault/src/lib.rs",
+      "structName": "UpdateLimit",
+      "fieldName": "config"
+    }
+  ]
+}

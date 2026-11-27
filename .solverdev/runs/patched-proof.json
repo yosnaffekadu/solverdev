@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.2",
+  "tool": "SolVerDev",
+  "toolVersion": "0.2.0",
+  "findingId": "SV-OWNER-001",
+  "outcome": "Blocked",
+  "variant": "patched",
+  "transactionSuccess": false,
+  "exploitSucceeded": false,
+  "stateChanged": false,
+  "logs": [
+    "Running LiteSVM against patched variant...",
+    "Instruction: update_limit",
+    "Rejected: AccountOwnedByWrongProgram"
+  ]
+}

@@ -1,0 +1,17 @@
+[toolchain]
+anchor_version = "0.31.1"
+solana_version = "2.1.0"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+solverdev_registry = "AtsHh7RzTDzNdiNpj96i8XBtYgHEiUa53dGFF2kxgCiy"
+
+[programs.devnet]
+solverdev_registry = "AtsHh7RzTDzNdiNpj96i8XBtYgHEiUa53dGFF2kxgCiy"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
