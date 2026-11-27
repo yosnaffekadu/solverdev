@@ -1,39 +1,20 @@
-# SolVerDev: Local-first Anchor Verification & On-Chain Proof Registry
-Detect. Reproduce. Remediate. Verify.
+# SolVerDev — Closed-Loop Solana Security Verification & On-Chain Proof Registry
 
-## The Problem
-Solana developers lose millions to simple Anchor account validation bugs. Existing linters just warn you—they do not prove the exploit, and standalone AI audit tools often hallucinate false positives or unsafe fixes.
+**SolVerDev** is an end-to-end security verification platform for Solana Anchor programs that combines static AST vulnerability detection, deterministic LiteSVM A/B exploit reproduction, an AI Security Assistant, and verifiable on-chain `ProofReceipt` PDAs on Solana Devnet.
 
-## The Solution
-SolVerDev is a full-stack security platform that:
-1. Detects UncheckedAccount and missing constraint vulnerabilities using a deterministic Rust AST parser (SV rules).
-2. Reproduces the exploit locally in-memory using deterministic LiteSVM A/B testing (vulnerable vs. patched).
-3. Remediates with an Embedded AI Security Assistant that explains confirmed exploit paths and drafts copy-pasteable Anchor constraint patches.
-4. Stores and Proves the fix by saving detailed audit evidence in Neon PostgreSQL and anchoring a compact ProofReceipt PDA (target_program + binary_sha256 + passed) on Solana Devnet.
-
-## Embedded AI Security Assistant
-- Proof-Gated Analysis: Runs on confirmed AST and LiteSVM findings rather than unverified guesses.
-- Plain-English Exploit Walkthroughs: Translates low-level account validation flaws into clear attacker impact explanations.
-- Idiomatic Anchor Patch Generation: Produces ready-to-apply Rust constraint fixes (Account, Signer, has_one, seeds) that can be re-verified in LiteSVM before deployment.
+## Live Devnet Deployment
+- **Program Name:** `solverdev_registry`
+- **Network:** Solana Devnet
+- **Program ID:** `95J1uonAEzTPmin7kjfahAAGko9j3DT16YRXoukAToc1`
 
 ## Architecture
-- Rust Engine (crates/): Static AST Analyzer (ast-analyzer) and LiteSVM A/B Proof Runner (proof-runner).
-- Node CLI (apps/cli/): Orchestrates local scans, exploit runs, and JSON report generation.
-- Next.js Platform (apps/web/app/): Security dashboard, AI Security Assistant (/api/explain-fix), and Neon PostgreSQL + Prisma audit history.
-- Solana On-Chain Registry (apps/web/anchor/): Devnet Anchor program (2aNWbiaZ16zvD5XM4ok1VUNhGUDMKYn4hzioGUrsTGqG) storing immutable ProofReceipt PDAs.
+1. **Static AST Analyzer (`crates/ast-analyzer`):** Scans Rust/Anchor source files for critical Solana vulnerabilities (`SV-OWNER-001` missing owner/discriminator checks, `SV-SIGNER-002` missing signer verification, `SV-CPI-003` arbitrary CPI targets).
+2. **LiteSVM Deterministic Proof Runner (`crates/proof-runner`):** Executes automated A/B exploit simulations comparing the vulnerable SBF binary (`Exploit Succeeded: YES`) against the patched binary (`Exploit Succeeded: NO`).
+3. **AI Security Assistant & Web Platform (`apps/web/app`):** Next.js + Neon PostgreSQL dashboard with plain-English exploit walkthroughs, Anchor Rust patch generation, and Phantom wallet integration.
+4. **On-Chain Proof Registry (`apps/web/Anchor/programs/solverdev_registry`):** Anchor smart contract storing immutable `ProofReceipt` PDAs tying the verified report hash to the auditor wallet on Solana Devnet.
 
 ## Quick Start
-```bash
-# 1. Run the Rust A/B Engine
-npm run verify
-
-# 2. Start the Dashboard & AI Security Assistant
-cd apps/web/app
-npm install
-npm run dev
-```
-
-## Hackathon Originality Disclosure
-- Pre-Existing Foundation: Core Rust AST scanner (crates/ast-analyzer), LiteSVM proof runner (crates/proof-runner), and CLI orchestrator (apps/cli).
-- Built for Hackathon: Full-stack Next.js dashboard, Embedded AI Security Assistant, Neon PostgreSQL persistence, and Solana Devnet ProofReceipt PDA registry (apps/web/).
-# solverdev
+1. Run Rust static analyzer & LiteSVM A/B proof runner:
+   `cargo run -p solverdev-ast-analyzer && cargo run -p solverdev-proof-runner`
+2. Start Next.js web application:
+   `cd apps/web/app && npm install && npm run dev`
