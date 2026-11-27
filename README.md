@@ -36,3 +36,4 @@ npm run dev
 ## Hackathon Originality Disclosure
 - Pre-Existing Foundation: Core Rust AST scanner (crates/ast-analyzer), LiteSVM proof runner (crates/proof-runner), and CLI orchestrator (apps/cli).
 - Built for Hackathon: Full-stack Next.js dashboard, Embedded AI Security Assistant, Neon PostgreSQL persistence, and Solana Devnet ProofReceipt PDA registry (apps/web/).
+# solverdev
