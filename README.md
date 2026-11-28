@@ -1,6 +1,6 @@
 # SolVerDev — Closed-Loop Solana Security Verification & On-Chain Proof Registry
 
-**Live Web App:** https://vercel.app | **Devnet Program ID:** `j68kzwBUhqegXgvPsqQmU5yWdVduVU1H89xdhtEFfr6`
+**Live Web App:** https://solverdev.vercel.app | **Devnet Program ID:** `j68kzwBUhqegXgvPsqQmU5yWdVduVU1H89xdhtEFfr6`
 
 
 **SolVerDev** is an end-to-end security verification platform for Solana Anchor programs that combines static AST vulnerability detection, deterministic LiteSVM A/B exploit reproduction, an AI Security Assistant, and verifiable on-chain `ProofReceipt` PDAs on Solana Devnet.
