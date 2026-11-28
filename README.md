@@ -5,7 +5,7 @@
 ## Live Devnet Deployment
 - **Program Name:** `solverdev_registry`
 - **Network:** Solana Devnet
-- **Program ID:** `95J1uonAEzTPmin7kjfahAAGko9j3DT16YRXoukAToc1`
+- **Program ID:** `j68kzwBUhqegXgvPsqQmU5yWdVduVU1H89xdhtEFfr6`
 
 ## Architecture
 1. **Static AST Analyzer (`crates/ast-analyzer`):** Scans Rust/Anchor source files for critical Solana vulnerabilities (`SV-OWNER-001` missing owner/discriminator checks, `SV-SIGNER-002` missing signer verification, `SV-CPI-003` arbitrary CPI targets).

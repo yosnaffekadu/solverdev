@@ -15,7 +15,7 @@ import crypto from "crypto";
 
 const PROGRAM_ID = new PublicKey(
   process.env.NEXT_PUBLIC_SOLVERDEV_PROGRAM_ID ||
-    "95J1uonAEzTPmin7kjfahAAGko9j3DT16YRXoukAToc1"
+    "j68kzwBUhqegXgvPsqQmU5yWdVduVU1H89xdhtEFfr6"
 );
 
 export async function POST(req: NextRequest) {
@@ -69,7 +69,8 @@ export async function POST(req: NextRequest) {
       data: dataBuffer,
     });
 
-    const connection = new Connection("https://solana.com", "confirmed");
+    // FIXED: Changed from https://solana.com to the Devnet RPC
+    const connection = new Connection("https://api.devnet.solana.com", "confirmed");
     const tx = new Transaction().add(ix);
     const txSignature = await sendAndConfirmTransaction(connection, tx, [payer], {
       commitment: "confirmed",
@@ -80,7 +81,8 @@ export async function POST(req: NextRequest) {
       txSignature,
       receiptPda: pdaAddress.toBase58(),
       authority: payer.publicKey.toBase58(),
-      explorerUrl: `https://solana.com{txSignature}?cluster=devnet`,
+      // FIXED: Corrected the explorer URL format
+      explorerUrl: `https://explorer.solana.com/tx/${txSignature}?cluster=devnet`,
     });
   } catch (err: unknown) {
     return NextResponse.json(

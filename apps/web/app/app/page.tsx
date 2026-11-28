@@ -23,7 +23,7 @@ export default function LandingPage() {
         <div className="flex items-center gap-3">
           {/* 2. LOGO IMAGE: logo.jpg */}
           <Image width={150} height={150} unoptimized 
-            src="/logo.jpg" 
+            src="/logo.jpg" loading="eager" 
             alt="SolVerDev Logo" 
           className="w-20 h-20 rounded-full object-cover border border-cyan-400/50 drop-shadow-[0_0_15px_rgba(0,242,254,0.8)]" />
           <span className="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white to-cyan-400">SolVerDev</span>
