@@ -24,11 +24,10 @@ export async function POST(req: NextRequest) {
     const ruleId = String(body.ruleId || "SV-OWNER-001").slice(0, 32);
     const passed = body.passed !== false;
 
-    const keypairPath = path.join(os.homedir(), ".config", "solana", "id.json");
-    const secretKey = Uint8Array.from(
-      JSON.parse(fs.readFileSync(keypairPath, "utf-8"))
-    );
-    const payer = Keypair.fromSecretKey(secretKey);
+    const rawKey = process.env.SOLANA_PRIVATE_KEY
+      ? process.env.SOLANA_PRIVATE_KEY
+      : fs.readFileSync(path.join(os.homedir(), ".config", "solana", "id.json"), "utf-8");
+    const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(rawKey)));
 
     const reportHash = crypto
       .createHash("sha256")
@@ -69,8 +68,7 @@ export async function POST(req: NextRequest) {
       data: dataBuffer,
     });
 
-    // FIXED: Changed from https://solana.com to the Devnet RPC
-    const connection = new Connection("https://api.devnet.solana.com", "confirmed");
+    const connection = new Connection("https://solana.com", "confirmed");
     const tx = new Transaction().add(ix);
     const txSignature = await sendAndConfirmTransaction(connection, tx, [payer], {
       commitment: "confirmed",
@@ -81,8 +79,7 @@ export async function POST(req: NextRequest) {
       txSignature,
       receiptPda: pdaAddress.toBase58(),
       authority: payer.publicKey.toBase58(),
-      // FIXED: Corrected the explorer URL format
-      explorerUrl: `https://explorer.solana.com/tx/${txSignature}?cluster=devnet`,
+      explorerUrl: `https://solana.com{txSignature}?cluster=devnet`,
     });
   } catch (err: unknown) {
     return NextResponse.json(
