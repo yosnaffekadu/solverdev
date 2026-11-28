@@ -10,7 +10,6 @@ export default function DashboardPage() {
     fetch('/api/reports')
       .then(res => res.json())
       .then(data => {
-        // Only update if the data is valid
         if (!data.error && data.totalScans !== undefined) {
           setStatsData(data);
         }
@@ -19,7 +18,6 @@ export default function DashboardPage() {
   }, []);
 
   const stats = [
-    // 🛡️ ADDED SAFE FALLBACKS HERE
     { label: "Total Scans", value: (statsData?.totalScans || 0).toString(), icon: Activity, color: "text-blue-400" },
     { label: "Vulnerabilities Found", value: (statsData?.vulnerabilities || 0).toString(), icon: AlertTriangle, color: "text-amber-400" },
     { label: "Verified Fixes", value: "0", icon: CheckCircle, color: "text-emerald-400" },
@@ -38,20 +36,22 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-black text-white mb-2">Dashboard</h1>
           <p className="text-slate-400">Welcome back. Here is your security overview.</p>
         </div>
-        <Link href="/scanner" className="bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-6 py-2.5 rounded-xl transition-all">
+        <Link href="/scanner" className="bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-6 py-2.5 rounded-xl transition-all cursor-pointer">
           New Scan
         </Link>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {stats.map((stat, i) => (
-          <div key={i} className="bg-[#111827] border border-slate-800 p-6 rounded-2xl">
+          // Added cursor-pointer and hover effect to the stat boxes
+          <div key={i} className="bg-[#111827] border border-slate-800 p-6 rounded-2xl hover:border-slate-600 transition-colors cursor-pointer group">
             <div className="flex justify-between items-start mb-4">
               <div>
                 <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{stat.label}</p>
                 <h3 className="text-3xl font-black text-white mt-1">{stat.value}</h3>
               </div>
-              <div className={`p-2 rounded-lg bg-white/5 ${stat.color}`}>
+              {/* Added group-hover to make the icon glow slightly when the card is hovered */}
+              <div className={`p-2 rounded-lg bg-white/5 ${stat.color} group-hover:bg-white/10 transition-colors`}>
                 <stat.icon className="w-5 h-5" />
               </div>
             </div>
@@ -79,7 +79,8 @@ export default function DashboardPage() {
           </h3>
           <div className="space-y-4">
             {recentProjects.map((proj, i) => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-slate-800">
+              // Added cursor-pointer and hover effect to the project items
+              <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-slate-800 hover:bg-slate-800 transition-colors cursor-pointer">
                 <div>
                   <p className="text-sm font-semibold text-white">{proj.name}</p>
                   <p className="text-xs text-slate-500">{proj.time}</p>

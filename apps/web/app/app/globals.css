@@ -9,18 +9,34 @@ body {
   color: #d4c4c4;
   font-family: 'Inter', system-ui, sans-serif;
   overflow-x: hidden;
+  
+  /* ADDED: Background Image */
+  background-image: url('/back0.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* ADDED: Dark overlay to ensure text is readable over the image */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: rgba(2, 10, 30, 0.75);
+  z-index: -2;
+  pointer-events: none;
 }
 
 /* --- 1. ENHANCED STARFIELD --- */
 .stars-container {
-  position: moved;
+  position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: -1;
+  z-index: 0; /* Changed from -1 to 0 so stars sit above the background image */
   pointer-events: none;
-  background-color: var(--bg-color);
+  background-color: transparent; /* Changed from var(--bg-color) to transparent */
   overflow: hidden;
 }
 
@@ -75,21 +91,13 @@ body {
 }
 
 @keyframes movingStarsBefore {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: -1000px 500px;
-  }
+  from { background-position: 0 0; }
+  to { background-position: -1000px 500px; }
 }
 
 @keyframes movingStarsAfter {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 1200px -600px;
-  }
+  from { background-position: 0 0; }
+  to { background-position: 1200px -600px; }
 }
 
 /* --- 2. GLASSMORPHISM & GLOW CARDS --- */
@@ -98,7 +106,7 @@ body {
   backdrop-filter: blur(100px);
   -webkit-backdrop-filter: blur(100px);
   border: 1px solid rgba(3, 4, 23, 0.05);
-  transition: all 3s ease;
+  transition: all 0.3s ease; /* Fixed from 3s to 0.3s for a smoother hover effect */
 }
 
 .glass-panel:hover {
@@ -112,6 +120,14 @@ body {
   position: absolute;
   border-radius: 50%;
   filter: blur(100px);
-  z-index: -1;
-  pointer-events: none;
+  z-index: 0;
+  pointer-events: none; 
+}
+/* --- FORCE POINTER CURSOR ON ALL INTERACTIVE ELEMENTS --- */
+button, 
+a, 
+svg.lucide, 
+[role="button"],
+.cursor-pointer {
+  cursor: pointer !important;
 }

@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-declare_id!("95J1uonAEzTPmin7kjfahAAGko9j3DT16YRXoukAToc1");
+declare_id!("j68kzwBUhqegXgvPsqQmU5yWdVduVU1H89xdhtEFfr6");
 
 #[program]
 pub mod solverdev_registry {

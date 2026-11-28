@@ -6,11 +6,14 @@ solana_version = "2.1.0"
 resolution = true
 skip-lint = false
 
-[programs.localnet]
-solverdev_registry = "AtsHh7RzTDzNdiNpj96i8XBtYgHEiUa53dGFF2kxgCiy"
-
 [programs.devnet]
-solverdev_registry = "AtsHh7RzTDzNdiNpj96i8XBtYgHEiUa53dGFF2kxgCiy"
+solverdev_registry = "j68kzwBUhqegXgvPsqQmU5yWdVduVU1H89xdhtEFfr6"
+
+[programs.localnet]
+solverdev_registry = "j68kzwBUhqegXgvPsqQmU5yWdVduVU1H89xdhtEFfr6"
+
+[registry]
+url = "https://api.apr.dev"
 
 [provider]
 cluster = "devnet"
