@@ -37,8 +37,8 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
             <Image 
               src="/logo.jpg" 
               alt="SolVerDev Logo" 
-              width={24} 
-              height={24} 
+              width={100} 
+              height={100} 
               className="rounded-md" 
             />
           </div>

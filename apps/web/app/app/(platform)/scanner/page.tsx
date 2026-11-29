@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 import React, { useState, useEffect } from 'react';
 import {
@@ -61,7 +60,7 @@ interface AiAssistantResult {
 
 const REGISTRY_PROGRAM_ID = new PublicKey(
   process.env.NEXT_PUBLIC_SOLVERDEV_PROGRAM_ID ||
-    'j68kzwBUhqegXgvPsqQmU5yWdVduVU1H89xdhtEFfr6'
+    '95J1uonAEzTPmin7kjfahAAGko9j3DT16YRXoukAToc1'
 );
 
 async function sha256Bytes(input: string): Promise<Uint8Array> {
@@ -229,36 +228,89 @@ pub struct Withdraw<'info> {
   };
 
   const executeAnchorProof = async () => {
+    if (!walletConnected || !walletAddress) return alert('Connect Phantom Wallet first!');
     setIsPublishing(true);
+
     try {
-      const ruleId = data?.scan?.findings?.[0]?.ruleId || "SV-OWNER-001";
-      const res = await fetch("/api/publish-proof", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ruleId, passed: true }),
+      const connection = new Connection('https://api.devnet.solana.com', 'confirmed');
+      const walletPubkey = new PublicKey(walletAddress);
+
+      const ruleId = data?.scan?.findings?.[0]?.ruleId || 'SV-OWNER-001';
+      const passed = true;
+
+      const reportPayload = JSON.stringify({
+        vuln: data?.vuln ?? {},
+        patched: data?.patched ?? {},
+        ruleId,
+        timestamp: Date.now(),
       });
-      const result = await res.json();
-      if (!result.success) throw new Error(result.error || "Publish failed");
+      const reportHash = await sha256Bytes(reportPayload);
 
-      setLastTxSig(result.txSignature);
-      setReceiptPda(result.receiptPda);
-      setWalletAddress(result.authority);
-      setWalletConnected(true);
+      // CRITICAL FIX: 3-seed PDA matching the Rust smart contract
+      const [pdaAddress] = PublicKey.findProgramAddressSync(
+        [Buffer.from('proof'), walletPubkey.toBuffer(), Buffer.from(reportHash)],
+        REGISTRY_PROGRAM_ID
+      );
 
-      await fetch("/api/reports", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const discriminator = await getRecordProofDiscriminator();
+      const ruleIdBytes = new TextEncoder().encode(ruleId);
+      const dataBuffer = Buffer.alloc(8 + 32 + 4 + ruleIdBytes.length + 1);
+      let offset = 0;
+
+      dataBuffer.set(discriminator, offset);
+      offset += 8;
+
+      dataBuffer.set(reportHash, offset);
+      offset += 32;
+
+      dataBuffer.writeUInt32LE(ruleIdBytes.length, offset);
+      offset += 4;
+
+      dataBuffer.set(ruleIdBytes, offset);
+      offset += ruleIdBytes.length;
+
+      dataBuffer.writeUInt8(passed ? 1 : 0, offset);
+
+      const instruction = new TransactionInstruction({
+        keys: [
+          { pubkey: pdaAddress, isSigner: false, isWritable: true },
+          { pubkey: walletPubkey, isSigner: true, isWritable: true },
+          { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+        ],
+        programId: REGISTRY_PROGRAM_ID,
+        data: dataBuffer,
+      });
+
+      const transaction = new Transaction().add(instruction);
+      transaction.feePayer = walletPubkey;
+      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash();
+      transaction.recentBlockhash = blockhash;
+
+      const provider = (window as unknown as { solana: SolanaProvider }).solana;
+      const signed = await provider.signTransaction(transaction);
+      const txId = await connection.sendRawTransaction(signed.serialize());
+      await connection.confirmTransaction(
+        { signature: txId, blockhash, lastValidBlockHeight },
+        'confirmed'
+      );
+
+      setLastTxSig(txId);
+      setReceiptPda(pdaAddress.toBase58());
+
+      await fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          projectName: "Vulnerable Vault -> Patched Vault",
-          status: "verified",
+          projectName: 'Vulnerable Vault -> Patched Vault',
+          status: 'verified',
           ruleId,
           exploitSucceeded: false,
-          txSignature: result.txSignature,
+          txSignature: txId,
           logs: data?.patched?.logs ?? [],
         }),
-      }).catch(() => {});
-    } catch (err: unknown) {
-      alert(`Transaction failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+      });
+    } catch (err: unknown) {console.error('proof publishing failed:',err);
+      alert(`Transaction failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
     } finally {
       setIsPublishing(false);
     }
@@ -415,7 +467,7 @@ pub struct Withdraw<'info> {
               🏆 CLOSED-LOOP VERIFICATION PASSED
             </h2>
             <p className="text-slate-400 mb-6 max-w-xl mx-auto">
-              The vulnerability was reproduced on the SBF binary and blocked by Anchor's constraints. Publish the proof to the Solana Devnet registry.
+              The vulnerability was reproduced on the SBF binary and blocked by Anchor&apos;s constraints. Publish the proof to the Solana Devnet registry.
             </p>
 
             <button
