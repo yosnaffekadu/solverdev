@@ -18,6 +18,11 @@ const PROGRAM_ID = new PublicKey(
     "j68kzwBUhqegXgvPsqQmU5yWdVduVU1H89xdhtEFfr6"
 );
 
+const DEVNET_RPCS = [
+  "https://solana.com",
+  "https://ankr.com",
+];
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
@@ -68,19 +73,28 @@ export async function POST(req: NextRequest) {
       data: dataBuffer,
     });
 
-    const connection = new Connection("https://solana.com", "confirmed");
-    const tx = new Transaction().add(ix);
-    const txSignature = await sendAndConfirmTransaction(connection, tx, [payer], {
-      commitment: "confirmed",
-    });
+    let lastErr: unknown = null;
+    for (const rpc of DEVNET_RPCS) {
+      try {
+        const connection = new Connection(rpc, "confirmed");
+        const tx = new Transaction().add(ix);
+        const txSignature = await sendAndConfirmTransaction(connection, tx, [payer], {
+          commitment: "confirmed",
+        });
 
-    return NextResponse.json({
-      success: true,
-      txSignature,
-      receiptPda: pdaAddress.toBase58(),
-      authority: payer.publicKey.toBase58(),
-      explorerUrl: `https://solana.com{txSignature}?cluster=devnet`,
-    });
+        return NextResponse.json({
+          success: true,
+          txSignature,
+          receiptPda: pdaAddress.toBase58(),
+          authority: payer.publicKey.toBase58(),
+          explorerUrl: `https://solana.com{txSignature}?cluster=devnet`,
+        });
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+
+    throw lastErr || new Error("All Devnet RPC endpoints failed");
   } catch (err: unknown) {
     return NextResponse.json(
       {
